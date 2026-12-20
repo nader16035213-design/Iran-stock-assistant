@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>دستیار معاملاتی بورس ایران</title>
+<style>
+:root{font-family:Tahoma,Arial,sans-serif;color:#172033;background:#f3f6fb}
+*{box-sizing:border-box}body{margin:0;padding:16px;line-height:1.8}
+main{max-width:900px;margin:auto}.top{background:#12345a;color:white;padding:20px;border-radius:16px}
+h1{font-size:22px;margin:0 0 6px}.muted{color:#64748b;font-size:13px}
+.panel{background:white;border:1px solid #e1e7f0;border-radius:14px;padding:16px;margin:14px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px}
+label{display:block;font-size:13px;margin-bottom:4px;color:#334155}
+input,select,textarea,button{font:inherit;width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:9px;background:white}
+button{background:#1769aa;color:white;border:0;font-weight:bold;cursor:pointer;margin-top:8px}
+button.secondary{background:#e8eef6;color:#17324f}button.danger{background:#b42318}
+.actions{display:flex;gap:8px;flex-wrap:wrap}.actions button{flex:1;min-width:120px}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:9px;border-bottom:1px solid #e5eaf1;text-align:right}
+.scroll{overflow:auto}.levels{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.level{background:#f1f5f9;padding:10px;border-radius:9px;text-align:center}
+.notice{background:#fff7e6;border:1px solid #f3d28b;padding:12px;border-radius:10px;font-size:13px}
+.small{font-size:12px;color:#64748b}
+</style>
+</head>
+<body><main>
+<header class="top">
+<h1>دستیار معاملاتی بورس ایران</h1>
+<div>واچ‌لیست، محاسبه پیوت کلاسیک و چک‌لیست بررسی سهم</div>
+</header>
+<section class="panel notice">
+<strong>توجه:</strong> این نسخه ابزار کمکی و دستی است؛ هنوز به داده زنده TSETMC یا کدال متصل نیست و سفارش خریدوفروش ارسال نمی‌کند. قیمت‌ها را از منبع معتبر وارد کنید.
+</section>
+<section class="panel">
+<h2>محاسبه پیوت کلاسیک</h2>
+<div class="grid">
+<div><label>بالاترین قیمت (High)</label><input id="high" type="number" placeholder="مثلاً 12500"></div>
+<div><label>پایین‌ترین قیمت (Low)</label><input id="low" type="number" placeholder="مثلاً 11800"></div>
+<div><label>قیمت پایانی (Close)</label><input id="close" type="number" placeholder="مثلاً 12200"></div>
+</div>
+<button onclick="calc()">محاسبه حمایت و مقاومت</button>
+<div id="pivotResult" class="levels" style="margin-top:12px"></div>
+</section>
+<section class="panel">
+<h2>ثبت سهم در واچ‌لیست</h2>
+<div class="grid">
+<div><label>نماد</label><input id="symbol" placeholder="مثلاً بوعلی"></div>
+<div><label>قیمت فعلی (ریال)</label><input id="price" type="number" placeholder="قیمت"></div>
+<div><label>ارزیابی بنیادی</label><select id="fund"><option>بررسی نشده</option><option>قوی</option><option>متوسط</option><option>ضعیف</option></select></div>
+<div><label>ارزیابی تکنیکال</label><select id="tech"><option>بررسی نشده</option><option>مناسب</option><option>در انتظار</option><option>نامناسب</option></select></div>
+<div><label>ریسک مجمع/افزایش سرمایه</label><select id="risk"><option>بررسی نشده</option><option>ندارد</option><option>دارد</option><option>نامشخص</option></select></div>
+</div>
+<label style="margin-top:10px">یادداشت</label><textarea id="note" rows="2" placeholder="حمایت، مقاومت، خبر یا نکته مهم"></textarea>
+<button onclick="addStock()">افزودن به واچ‌لیست</button>
+</section>
+<section class="panel">
+<h2>واچ‌لیست من</h2>
+<div class="actions">
+<button class="secondary" onclick="exportCSV()">خروجی CSV</button>
+<button class="secondary" onclick="document.getElementById('csvFile').click()">ورود فایل CSV</button>
+<input id="csvFile" type="file" accept=".csv,text/csv" style="display:none" onchange="importCSV(event)">
+</div>
+<div class="scroll"><table><thead><tr><th>نماد</th><th>قیمت</th><th>بنیادی</th><th>تکنیکال</th><th>ریسک</th><th>یادداشت</th><th>حذف</th></tr></thead><tbody id="rows"></tbody></table></div>
+<p class="small">اطلاعات واچ‌لیست در حافظه همین مرورگر ذخیره می‌شود.</p>
+</section>
+<section class="panel">
+<h2>چک‌لیست پیش از خرید</h2>
+<div id="checks">
+<label><input type="checkbox" style="width:auto"> گزارش‌های ماهانه و فروش کدال بررسی شد</label>
+<label><input type="checkbox" style="width:auto"> سودآوری و حاشیه سود بررسی شد</label>
+<label><input type="checkbox" style="width:auto"> مجمع و افزایش سرمایه بررسی شد</label>
+<label><input type="checkbox" style="width:auto"> نقدشوندگی و ارزش معاملات مناسب است</label>
+<label><input type="checkbox" style="width:auto"> نقطه ورود و حد ابطال مشخص است</label>
+<label><input type="checkbox" style="width:auto"> نسبت سود به زیان معامله قابل قبول است</label>
+</div>
+</section>
+<section class="panel">
+<h2>دسترسی سریع</h2>
+<div class="actions">
+<button onclick="window.open('https://www.tsetmc.com','_blank')">سایت TSETMC</button>
+<button onclick="window.open('https://codal.ir','_blank')">سایت کدال</button>
+</div>
+</section>
+<p class="small">نسخه اولیه دستیار معاملاتی بورس ایران</p>
+</main>
+<script>
+let stocks=[];
+try{stocks=JSON.parse(localStorage.getItem('iranStockAssistant')||'[]')}catch(e){stocks=[]}
+function save(){localStorage.setItem('iranStockAssistant',JSON.stringify(stocks));render()}
+function addStock(){
+ const s={symbol:document.getElementById('symbol').value.trim(),price:document.getElementById('price').value,fund:document.getElementById('fund').value,tech:document.getElementById('tech').value,risk:document.getElementById('risk').value,note:document.getElementById('note').value.trim()};
+ if(!s.symbol){alert('لطفاً نماد را وارد کنید');return}
+ stocks.push(s);save();
+ ['symbol','price','note'].forEach(id=>document.getElementById(id).value='')
+}
+function render(){
+ const body=document.getElementById('rows');body.innerHTML='';
+ stocks.forEach((s,i)=>{const tr=document.createElement('tr');
+ [s.symbol,s.price,s.fund,s.tech,s.risk,s.note].forEach(v=>{const td=document.createElement('td');td.textContent=v||'';tr.appendChild(td)});
+ const td=document.createElement('td'),b=document.createElement('button');b.textContent='حذف';b.className='danger';b.onclick=()=>{stocks.splice(i,1);save()};td.appendChild(b);tr.appendChild(td);body.appendChild(tr)
+ })
+}
+function calc(){
+ const h=Number(document.getElementById('high').value),l=Number(document.getElementById('low').value),c=Number(document.getElementById('close').value);
+ if(!(h>0&&l>0&&c>0&&h>=l)){alert('لطفاً قیمت‌های معتبر وارد کنید');return}
+ const p=(h+l+c)/3,r1=2*p-l,s1=2*p-h,r2=p+(h-l),s2=p-(h-l),r3=h+2*(p-l),s3=l-2*(h-p);
+ const vals=[['مقاومت ۳',r3],['مقاومت ۲',r2],['مقاومت ۱',r1],['پیوت',p],['حمایت ۱',s1],['حمایت ۲',s2],['حمایت ۳',s3]];
+ document.getElementById('pivotResult').innerHTML=vals.map(x=>'<div class="level"><strong>'+x[0]+'</strong><br>'+Math.round(x[1]).toLocaleString('en-US')+'</div>').join('')
+}
+function exportCSV(){
+ const header=['نماد','قیمت','بنیادی','تکنیکال','ریسک','یادداشت'];
+ const lines=[header,...stocks.map(s=>[s.symbol,s.price,s.fund,s.tech,s.risk,s.note])].map(row=>row.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\n');
+ const blob=new Blob(['\ufeff'+lines],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='watchlist.csv';a.click();URL.revokeObjectURL(url)
+}
+function importCSV(e){
+ const file=e.target.files[0];if(!file)return;const reader=new FileReader();reader.onload=()=>{const lines=String(reader.result).replace(/^\ufeff/,'').split(/\r?\n/).slice(1);lines.forEach(line=>{if(!line.trim())return;const cols=line.match(/("([^"]|"")*"|[^,]*)(,|$)/g)||[];const v=cols.map(x=>x.replace(/,$/,'').replace(/^"|"$/g,'').replace(/""/g,'"'));if(v[0])stocks.push({symbol:v[0],price:v[1],fund:v[2],tech:v[3],risk:v[4],note:v[5]})});save();e.target.value=''};reader.readAsText(file,'utf-8')
+}
+render();
+</script></body></html>
