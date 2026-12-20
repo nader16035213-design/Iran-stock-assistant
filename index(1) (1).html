@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>دستیار معاملاتی بورس ایران</title>
+<style>
+*{box-sizing:border-box}body{font-family:Tahoma,Arial,sans-serif;background:#f1f5f9;color:#172554;margin:0;padding:16px;line-height:2}
+main{max-width:850px;margin:auto}h1{font-size:23px;color:#075985}.card{background:white;padding:16px;margin:14px 0;border-radius:12px;box-shadow:0 2px 8px #0001}
+input,button,textarea{font:inherit;padding:10px;margin:5px 0;border:1px solid #cbd5e1;border-radius:7px;max-width:100%}input:not([type=checkbox]),textarea{width:100%}
+button{background:#087e8b;color:white;border:0;cursor:pointer;padding:9px 16px}.result{background:#e0f2fe;padding:12px;border-radius:8px;overflow-wrap:anywhere}
+.notice{background:#fff7ed;border-right:4px solid #ea580c;padding:12px;border-radius:8px}small{color:#64748b}
+</style>
+</head>
+<body><main>
+<h1>دستیار معاملاتی بورس ایران</h1>
+<p>ابزار ثبت و بررسی سهم، محاسبه حمایت و مقاومت و مدیریت واچ‌لیست</p>
+<div class="card notice"><b>توجه مهم</b><p>این نسخه با اطلاعاتی که شما وارد می‌کنید کار می‌کند و هنوز به داده زنده بورس یا کدال متصل نیست. هیچ سفارشی به کارگزاری ارسال نمی‌کند. پیش از تصمیم معاملاتی، اطلاعات را از منابع رسمی بررسی کنید.</p></div>
+<div class="card">
+<h3>۱. محاسبه پیوت کلاسیک</h3>
+<label>بالاترین قیمت روز (ریال)</label><input id="high" type="number" placeholder="مثلاً 12000">
+<label>پایین‌ترین قیمت روز (ریال)</label><input id="low" type="number" placeholder="مثلاً 11000">
+<label>قیمت پایانی (ریال)</label><input id="close" type="number" placeholder="مثلاً 11500">
+<button onclick="pivot()">محاسبه حمایت و مقاومت</button>
+<div id="pivotResult" class="result">نتیجه محاسبه اینجا نمایش داده می‌شود.</div>
+</div>
+<div class="card">
+<h3>۲. ثبت و بررسی سهم</h3>
+<label>نماد سهم</label><input id="symbol" placeholder="مثلاً شپدیس">
+<label>قیمت خرید یا قیمت موردنظر (ریال)</label><input id="price" type="number" placeholder="قیمت به ریال">
+<label>ارزیابی بنیادی (از ۱۰)</label><input id="fund" type="number" min="0" max="10">
+<label>ارزیابی تکنیکال (از ۱۰)</label><input id="tech" type="number" min="0" max="10">
+<label>ریسک مجمع و افزایش سرمایه</label><input id="risk" placeholder="مثلاً بررسی نشده">
+<label>یادداشت</label><textarea id="note" rows="3" placeholder="حمایت، مقاومت، اخبار و توضیحات"></textarea>
+<button onclick="addStock()">ثبت در واچ‌لیست</button><div id="message"></div>
+</div>
+<div class="card">
+<h3>۳. واچ‌لیست من</h3><div id="stocks">هنوز سهمی ثبت نشده است.</div>
+<button onclick="exportCSV()">دریافت فایل CSV</button>
+<label>انتخاب فایل CSV برای ورود</label><input type="file" id="csvFile" accept=".csv">
+<button onclick="importCSV()">ورود فایل CSV</button>
+</div>
+<div class="card">
+<h3>۴. منابع بررسی بازار</h3>
+<p><a href="https://www.tsetmc.com" target="_blank" rel="noopener">ورود به سایت مدیریت فناوری بورس</a></p>
+<p><a href="https://codal.ir" target="_blank" rel="noopener">ورود به سامانه کدال</a></p>
+</div>
+<div class="card">
+<h3>۵. چک‌لیست پیش از خرید</h3>
+<label><input type="checkbox"> بررسی روند فروش و سود شرکت</label><br>
+<label><input type="checkbox"> بررسی گزارش‌های کدال</label><br>
+<label><input type="checkbox"> بررسی حمایت و مقاومت</label><br>
+<label><input type="checkbox"> بررسی حجم معاملات و نقدشوندگی</label><br>
+<label><input type="checkbox"> بررسی مجمع و افزایش سرمایه</label><br>
+<label><input type="checkbox"> تعیین حد ابطال و برنامه خروج</label>
+</div>
+<small>نسخه اولیه دستیار معاملاتی بورس ایران</small>
+</main>
+<script>
+function pivot(){
+ const h=Number(document.getElementById('high').value),l=Number(document.getElementById('low').value),c=Number(document.getElementById('close').value);
+ if(!h||!l||!c||h<l){alert('لطفاً قیمت‌ها را درست وارد کنید.');return;}
+ const p=(h+l+c)/3,r1=2*p-l,s1=2*p-h,r2=p+(h-l),s2=p-(h-l),r3=h+2*(p-l),s3=l-2*(h-p);
+ document.getElementById('pivotResult').innerHTML='پیوت: '+p.toFixed(0)+'<br>حمایت اول: '+s1.toFixed(0)+'<br>حمایت دوم: '+s2.toFixed(0)+'<br>حمایت سوم: '+s3.toFixed(0)+'<br>مقاومت اول: '+r1.toFixed(0)+'<br>مقاومت دوم: '+r2.toFixed(0)+'<br>مقاومت سوم: '+r3.toFixed(0);
+}
+function getStocks(){try{return JSON.parse(localStorage.getItem('stocks')||'[]')}catch(e){return []}}
+function saveStocks(a){localStorage.setItem('stocks',JSON.stringify(a));showStocks()}
+function safe(v){return String(v??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]))}
+function addStock(){
+ const s={symbol:document.getElementById('symbol').value,price:document.getElementById('price').value,fund:document.getElementById('fund').value,tech:document.getElementById('tech').value,risk:document.getElementById('risk').value,note:document.getElementById('note').value};
+ if(!s.symbol.trim()){alert('نماد سهم را وارد کنید.');return;}
+ const a=getStocks();a.push(s);saveStocks(a);document.getElementById('message').innerText='سهم ثبت شد.';
+}
+function showStocks(){
+ const a=getStocks(),el=document.getElementById('stocks');
+ el.innerHTML=a.length?a.map((s,i)=>'<div class="result"><b>'+safe(s.symbol)+'</b> | قیمت: '+safe(s.price)+' | بنیادی: '+safe(s.fund)+' | تکنیکال: '+safe(s.tech)+'<br>ریسک: '+safe(s.risk)+'<br>یادداشت: '+safe(s.note)+'<br><button onclick="removeStock('+i+')">حذف</button></div>').join(''):'هنوز سهمی ثبت نشده است.';
+}
+function removeStock(i){const a=getStocks();a.splice(i,1);saveStocks(a)}
+function exportCSV(){
+ const a=getStocks(),rows=[['نماد','قیمت','بنیادی','تکنیکال','ریسک','یادداشت'],...a.map(s=>[s.symbol,s.price,s.fund,s.tech,s.risk,s.note])];
+ const csv='\uFEFF'+rows.map(r=>r.map(x=>'"'+String(x||'').replace(/"/g,'""')+'"').join(',')).join('\n');
+ const b=new Blob([csv],{type:'text/csv;charset=utf-8'}),u=URL.createObjectURL(b),link=document.createElement('a');link.href=u;link.download='watchlist.csv';link.click();URL.revokeObjectURL(u);
+}
+function importCSV(){
+ const f=document.getElementById('csvFile').files[0];if(!f){alert('ابتدا فایل CSV را انتخاب کنید.');return;}
+ const reader=new FileReader();reader.onload=function(){
+  const lines=reader.result.replace(/^\uFEFF/,'').split(/\r?\n/).slice(1),a=getStocks();
+  lines.forEach(line=>{if(!line.trim())return;const cells=line.match(/("([^"]|"")*"|[^,]*)(?=,|$)/g)||[],c=cells.map(x=>x.replace(/^"|"$/g,'').replace(/""/g,'"'));if(c[0])a.push({symbol:c[0],price:c[1],fund:c[2],tech:c[3],risk:c[4],note:c[5]});});
+  saveStocks(a);alert('فایل وارد شد.');
+ };reader.readAsText(f,'UTF-8');
+}
+showStocks();
+</script></body></html>
